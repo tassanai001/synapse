@@ -38,8 +38,12 @@ export function useLiveQuery<T extends { id: string } = any>(options: UseLiveQue
 
     const loadData = async () => {
       try {
+        // Clear data and processed IDs when options change
+        setData([]);
+        processedIds.current.clear();
         setLoading(true);
         setError(null);
+
         const db = await getDb();
 
         // Build initial query
@@ -58,11 +62,18 @@ export function useLiveQuery<T extends { id: string } = any>(options: UseLiveQue
         if (isMounted && result && result[0] && result[0].result) {
           setData(result[0].result);
           // Track processed IDs for deduplication
+          processedIds.current.clear();
           result[0].result.forEach((item: any) => {
             if (item.id) {
               processedIds.current.add(item.id);
             }
           });
+        }
+
+        // Clean up previous live query
+        if (liveQueryRef.current) {
+          await db.kill(liveQueryRef.current);
+          liveQueryRef.current = null;
         }
 
         // Set up live query for real-time updates
@@ -77,10 +88,17 @@ export function useLiveQuery<T extends { id: string } = any>(options: UseLiveQue
               return;
             }
 
-            // Deduplicate using processed IDs
-            if (!processedIds.current.has(item.id)) {
+            // Deduplicate using processed IDs - check before adding
+            if (item.id && !processedIds.current.has(item.id)) {
               processedIds.current.add(item.id);
-              setData((prev) => [...prev, item]);
+              setData((prev) => {
+                // Double-check to prevent duplicates in state
+                const exists = prev.some((d) => d.id === item.id);
+                if (exists) {
+                  return prev;
+                }
+                return [...prev, item];
+              });
             }
           } else if (action === 'UPDATE' && typeof result === 'object' && result !== null) {
             const item = result as T;
@@ -98,7 +116,7 @@ export function useLiveQuery<T extends { id: string } = any>(options: UseLiveQue
       } catch (err) {
         if (isMounted) {
           setError(err instanceof Error ? err.message : 'Failed to load data');
-          console.error('❌ Live query error:', err);
+          console.error('Live query error:', err);
         }
       } finally {
         if (isMounted) {
@@ -107,20 +125,16 @@ export function useLiveQuery<T extends { id: string } = any>(options: UseLiveQue
       }
     };
 
-    // Clean up previous query
-    if (liveQueryRef.current) {
-      getDb().then((db) => db.kill(liveQueryRef.current));
-      liveQueryRef.current = null;
-      processedIds.current.clear();
-    }
-
     loadData();
 
     // Cleanup on unmount or deps change
     return () => {
       isMounted = false;
       if (liveQueryRef.current) {
-        getDb().then((db) => db.kill(liveQueryRef.current));
+        getDb().then((db) => {
+          db.kill(liveQueryRef.current);
+        });
+        liveQueryRef.current = null;
       }
     };
   }, [options.table, JSON.stringify(options.filter), options.initialQuery, options.fetchFields]);

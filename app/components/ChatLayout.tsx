@@ -4,11 +4,10 @@ import { useState, useEffect } from 'react';
 import { getDb } from '@/lib/surreal';
 import Sidebar from './Sidebar';
 import ChatArea from './ChatArea';
-import { Channel, Message, User } from './types';
+import { Channel, User } from './types';
 
 export default function ChatLayout() {
   const [activeChannelId, setActiveChannelId] = useState('general');
-  const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -98,8 +97,6 @@ export default function ChatLayout() {
         onChannelSelect={handleChannelSelect}
       />
       <ChatArea
-        messages={messages}
-        setMessages={setMessages}
         currentChannel={currentChannel}
         currentUser={currentUser}
         onSendMessage={handleSendMessage}

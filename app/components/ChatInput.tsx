@@ -22,6 +22,7 @@ export default function ChatInput({ currentChannel, currentUser, onSendMessage, 
     if (!input.trim() || sending) return;
 
     setSending(true);
+    setError(null);
     try {
       const db = await getDb();
 
@@ -33,9 +34,10 @@ export default function ChatInput({ currentChannel, currentUser, onSendMessage, 
         created_at: new Date().toISOString(),
       });
 
-      // Clear input
+      // Clear input after successful creation
       setInput('');
-      onSendMessage(input.trim());
+
+      // Note: onSendMessage callback removed - live query handles message updates automatically
     } catch (error) {
       console.error('❌ Failed to send message:', error);
       setError('Failed to send message. Please try again.');

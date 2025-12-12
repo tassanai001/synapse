@@ -5,17 +5,15 @@ import { Hash, Users, Search, Bell } from 'lucide-react';
 import { useLiveQuery } from '../hooks/useLiveQuery';
 import MessageBubble from './MessageBubble';
 import ChatInput from './ChatInput';
-import { Message, Channel, User } from './types';
+import { Message, Channel, User, getUserId, isMessageFromUser } from './types';
 
 interface ChatAreaProps {
-  messages: Message[];
-  setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
   currentChannel: Channel;
   currentUser: User;
   onSendMessage: (content: string) => void;
 }
 
-export default function ChatArea({ messages, setMessages, currentChannel, currentUser, onSendMessage }: ChatAreaProps) {
+export default function ChatArea({ currentChannel, currentUser, onSendMessage }: ChatAreaProps) {
 
   // Format date helper
   const formatDate = (dateString: string) => {
@@ -34,7 +32,7 @@ export default function ChatArea({ messages, setMessages, currentChannel, curren
   };
 
   // Use live query hook for real-time messages
-  const { data: liveMessages, loading, error } = useLiveQuery<Message>({
+  const { data: messages, loading, error } = useLiveQuery<Message>({
     table: 'message',
     filter: (msg: Message) => {
       const messageRoomId = typeof msg.room === 'string' ? msg.room : msg.room?.id;
@@ -43,11 +41,6 @@ export default function ChatArea({ messages, setMessages, currentChannel, curren
     fetchFields: 'user,room',
     initialQuery: `SELECT * FROM message WHERE room = room:${currentChannel.id} FETCH user`
   });
-
-  // Update messages when live data changes
-  useEffect(() => {
-    setMessages(liveMessages);
-  }, [liveMessages, setMessages]);
 
   return (
     <div className="flex-1 flex flex-col h-full bg-white dark:bg-slate-900">
@@ -100,13 +93,18 @@ export default function ChatArea({ messages, setMessages, currentChannel, curren
 
         {/* Messages */}
         <div className="space-y-1">
-          {messages.map((message) => (
-            <MessageBubble
-              key={message.id}
-              message={message}
-              isOwnMessage={message.user === currentUser.id || (message.user as User)?.id === currentUser.id}
-            />
-          ))}
+          {messages.map((message) => {
+            // Use helper function for type-safe comparison
+            const isOwn = isMessageFromUser(message, currentUser.id);
+
+            return (
+              <MessageBubble
+                key={message.id}
+                message={message}
+                isOwnMessage={isOwn}
+              />
+            );
+          })}
         </div>
       </div>
 
