@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SurrealChat - Lucid Theme</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        body {
+            overflow: hidden;
+        }
+        .message-bubble {
+            max-width: 70%;
+            word-wrap: break-word;
+        }
+        .sidebar-item {
+            transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sidebar-item:hover {
+            background-color: #f1f5f9;
+        }
+        .sidebar-item.active {
+            background-color: #e0e7ff;
+            color: #4f46e5;
+        }
+        .scroll-area {
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+        .scroll-area::-webkit-scrollbar {
+            width: 6px;
+        }
+        .scroll-area::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .scroll-area::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 3px;
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .status-online { background-color: #10b981; }
+        .status-offline { background-color: #94a3b8; }
+        .input-focus:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 h-screen">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white border-r border-slate-200 flex flex-col">
+            <!-- Logo Header -->
+            <div class="px-6 py-5 border-b border-slate-200">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-700 rounded-lg flex items-center justify-center">
+                        <i class="ph-bold ph-chat-circle-dots text-white text-xl"></i>
+                    </div>
+                    <h1 class="text-xl font-bold text-slate-900">SurrealChat</h1>
+                </div>
+            </div>
+
+            <!-- Room List -->
+            <div class="flex-1 overflow-y-auto scroll-area py-4">
+                <!-- Channels Category -->
+                <div class="px-3 mb-4">
+                    <div class="px-3 py-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                        Channels
+                    </div>
+
+                    <div class="sidebar-item active flex items-center px-3 py-2.5 rounded-lg cursor-pointer mb-1">
+                        <i class="ph-fill ph-hash text-lg mr-3"></i>
+                        <span class="flex-1 font-medium">general</span>
+                        <span class="bg-primary-600 text-white text-xs font-semibold px-2 py-0.5 rounded-full">3</span>
+                    </div>
+
+                    <div class="sidebar-item flex items-center px-3 py-2.5 rounded-lg cursor-pointer mb-1 text-slate-600">
+                        <i class="ph ph-hash text-lg mr-3"></i>
+                        <span class="flex-1 font-medium">design</span>
+                    </div>
+
+                    <div class="sidebar-item flex items-center px-3 py-2.5 rounded-lg cursor-pointer mb-1 text-slate-600">
+                        <i class="ph ph-hash text-lg mr-3"></i>
+                        <span class="flex-1 font-medium">development</span>
+                        <span class="bg-slate-200 text-slate-700 text-xs font-semibold px-2 py-0.5 rounded-full">12</span>
+                    </div>
+
+                    <div class="sidebar-item flex items-center px-3 py-2.5 rounded-lg cursor-pointer mb-1 text-slate-600">
+                        <i class="ph ph-hash text-lg mr-3"></i>
+                        <span class="flex-1 font-medium">random</span>
+                    </div>
+                </div>
+
+                <!-- Direct Messages Category -->
+                <div class="px-3">
+                    <div class="px-3 py-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                        Direct Messages
+                    </div>
+
+                    <div class="sidebar-item flex items-center px-3 py-2.5 rounded-lg cursor-pointer mb-1 text-slate-600">
+                        <div class="relative mr-3">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah" alt="Sarah" class="w-7 h-7 rounded-full">
+                            <span class="status-dot status-online absolute -bottom-0.5 -right-0.5 border-2 border-white"></span>
+                        </div>
+                        <span class="flex-1 font-medium">Sarah Chen</span>
+                    </div>
+
+                    <div class="sidebar-item flex items-center px-3 py-2.5 rounded-lg cursor-pointer mb-1 text-slate-600">
+                        <div class="relative mr-3">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Mike" alt="Mike" class="w-7 h-7 rounded-full">
+                            <span class="status-dot status-offline absolute -bottom-0.5 -right-0.5 border-2 border-white"></span>
+                        </div>
+                        <span class="flex-1 font-medium">Mike Torres</span>
+                    </div>
+
+                    <div class="sidebar-item flex items-center px-3 py-2.5 rounded-lg cursor-pointer mb-1 text-slate-600">
+                        <div class="relative mr-3">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Emma" alt="Emma" class="w-7 h-7 rounded-full">
+                            <span class="status-dot status-online absolute -bottom-0.5 -right-0.5 border-2 border-white"></span>
+                        </div>
+                        <span class="flex-1 font-medium">Emma Wilson</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Profile -->
+            <div class="border-t border-slate-200 p-4">
+                <div class="flex items-center space-x-3">
+                    <div class="relative">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex" alt="You" class="w-10 h-10 rounded-full">
+                        <span class="status-dot status-online absolute -bottom-0.5 -right-0.5 border-2 border-white"></span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-semibold text-slate-900 truncate">Alex Morgan</div>
+                        <div class="text-sm text-slate-500 truncate">Product Designer</div>
+                    </div>
+                    <button class="text-slate-400 hover:text-slate-600 transition-colors">
+                        <i class="ph ph-gear text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="flex-1 flex flex-col bg-slate-50">
+            <!-- Top Bar -->
+            <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="flex items-center space-x-2">
+                        <i class="ph-fill ph-hash text-2xl text-primary-600"></i>
+                        <h2 class="text-xl font-bold text-slate-900">general</h2>
+                    </div>
+                    <div class="h-6 w-px bg-slate-300"></div>
+                    <p class="text-sm text-slate-500">Team-wide announcements and updates</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2 text-sm text-slate-600">
+                        <i class="ph ph-users text-lg"></i>
+                        <span class="font-medium">24 members</span>
+                    </div>
+                    <button class="text-slate-400 hover:text-slate-600 transition-colors">
+                        <i class="ph ph-magnifying-glass text-xl"></i>
+                    </button>
+                    <button class="text-slate-400 hover:text-slate-600 transition-colors">
+                        <i class="ph ph-bell text-xl"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Messages Area -->
+            <div class="flex-1 overflow-y-auto scroll-area px-6 py-6 space-y-6">
+                <!-- Date Divider -->
+                <div class="flex items-center justify-center">
+                    <div class="bg-white px-4 py-1.5 rounded-full shadow-sm border border-slate-200 text-xs font-medium text-slate-600">
+                        Today
+                    </div>
+                </div>
+
+                <!-- Incoming Message -->
+                <div class="flex items-start space-x-3">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah" alt="Sarah" class="w-9 h-9 rounded-full mt-1">
+                    <div>
+                        <div class="flex items-baseline space-x-2 mb-1">
+                            <span class="font-semibold text-slate-900">Sarah Chen</span>
+                            <span class="text-xs text-slate-500">9:42 AM</span>
+                        </div>
+                        <div class="message-bubble bg-white rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm">
+                            <p class="text-slate-700 leading-relaxed">Hey team! Just finished the new landing page design. Would love to get your feedback before I hand it off to dev.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Outgoing Message (Me) -->
+                <div class="flex items-start space-x-3 justify-end">
+                    <div class="text-right">
+                        <div class="flex items-baseline space-x-2 mb-1 justify-end">
+                            <span class="text-xs text-slate-500">9:45 AM</span>
+                            <span class="font-semibold text-slate-900">You</span>
+                        </div>
+                        <div class="message-bubble bg-primary-600 rounded-2xl rounded-tr-sm px-4 py-3 shadow-sm inline-block">
+                            <p class="text-white leading-relaxed">Looks amazing! The color palette really captures the brand essence. Just one thought – could we add more whitespace in the hero section?</p>
+                        </div>
+                    </div>
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex" alt="You" class="w-9 h-9 rounded-full mt-1">
+                </div>
+
+                <!-- Incoming Message -->
+                <div class="flex items-start space-x-3">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Mike" alt="Mike" class="w-9 h-9 rounded-full mt-1">
+                    <div>
+                        <div class="flex items-baseline space-x-2 mb-1">
+                            <span class="font-semibold text-slate-900">Mike Torres</span>
+                            <span class="text-xs text-slate-500">9:47 AM</span>
+                        </div>
+                        <div class="message-bubble bg-white rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm">
+                            <p class="text-slate-700 leading-relaxed">+1 on the whitespace suggestion. Also, from a dev perspective, this will be super clean to implement 🚀</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Incoming Message -->
+                <div class="flex items-start space-x-3">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah" alt="Sarah" class="w-9 h-9 rounded-full mt-1">
+                    <div>
+                        <div class="flex items-baseline space-x-2 mb-1">
+                            <span class="font-semibold text-slate-900">Sarah Chen</span>
+                            <span class="text-xs text-slate-500">9:50 AM</span>
+                        </div>
+                        <div class="message-bubble bg-white rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm">
+                            <p class="text-slate-700 leading-relaxed">Perfect! I'll adjust the spacing and push the updates. Thanks for the quick turnaround! 💙</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Outgoing Message (Me) -->
+                <div class="flex items-start space-x-3 justify-end">
+                    <div class="text-right">
+                        <div class="flex items-baseline space-x-2 mb-1 justify-end">
+                            <span class="text-xs text-slate-500">9:52 AM</span>
+                            <span class="font-semibold text-slate-900">You</span>
+                        </div>
+                        <div class="message-bubble bg-primary-600 rounded-2xl rounded-tr-sm px-4 py-3 shadow-sm inline-block">
+                            <p class="text-white leading-relaxed">Awesome! Let me know when it's live.</p>
+                        </div>
+                    </div>
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex" alt="You" class="w-9 h-9 rounded-full mt-1">
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="bg-white border-t border-slate-200 px-6 py-4">
+                <div class="flex items-end space-x-3">
+                    <button class="text-slate-400 hover:text-primary-600 transition-colors p-2 hover:bg-slate-100 rounded-lg">
+                        <i class="ph ph-paperclip text-2xl"></i>
+                    </button>
+                    <div class="flex-1 bg-slate-100 rounded-2xl px-4 py-3 flex items-center">
+                        <input
+                            type="text"
+                            placeholder="Type a message..."
+                            class="flex-1 bg-transparent outline-none text-slate-700 placeholder-slate-400 input-focus"
+                        >
+                    </div>
+                    <button class="bg-primary-600 hover:bg-primary-700 text-white p-3 rounded-xl transition-colors shadow-sm">
+                        <i class="ph-fill ph-paper-plane-right text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
