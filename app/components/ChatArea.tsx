@@ -96,6 +96,7 @@ export default function ChatArea({ currentChannel, currentUser, onSendMessage }:
           {messages.map((message) => {
             // Use helper function for type-safe comparison
             const isOwn = isMessageFromUser(message, currentUser.id);
+            console.log('message', message);
 
             return (
               <MessageBubble

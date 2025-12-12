@@ -3,11 +3,27 @@
 import { useEffect, useRef, useState } from 'react';
 import { getDb } from '@/lib/surreal';
 
-interface UseLiveQueryOptions<T extends { id: string } = any> {
+// SurrealDB RecordId structure
+type RecordId = {
+  id: string;
+  tb: string;
+} | string;
+
+interface UseLiveQueryOptions<T extends { id: RecordId } = any> {
   table: string;
   filter?: (item: T) => boolean;
   fetchFields?: string; // e.g., 'user,room' for FETCH
   initialQuery?: string; // Custom initial query if needed
+}
+
+/**
+ * Helper function to extract string ID from RecordId object or string
+ */
+function getIdString(id: RecordId): string {
+  if (typeof id === 'string') {
+    return id;
+  }
+  return id.id;
 }
 
 /**
@@ -58,13 +74,14 @@ export function useLiveQuery<T extends { id: string } = any>(options: UseLiveQue
         }
 
         const result = await db.query<[{ result: T[] }]>(query);
+
         if (isMounted && result && result[0] && result[0].result) {
           setData(result[0].result);
           // Track processed IDs for deduplication
           processedIds.current.clear();
           result[0].result.forEach((item: any) => {
             if (item.id) {
-              processedIds.current.add(item.id);
+              processedIds.current.add(getIdString(item.id));
             }
           });
         }
@@ -88,11 +105,12 @@ export function useLiveQuery<T extends { id: string } = any>(options: UseLiveQue
             }
 
             // Deduplicate using processed IDs - check before adding
-            if (item.id && !processedIds.current.has(item.id)) {
-              processedIds.current.add(item.id);
+            const itemIdStr = getIdString(item.id);
+            if (item.id && !processedIds.current.has(itemIdStr)) {
+              processedIds.current.add(itemIdStr);
               setData((prev) => {
                 // Double-check to prevent duplicates in state
-                const exists = prev.some((d) => d.id === item.id);
+                const exists = prev.some((d) => getIdString(d.id) === itemIdStr);
                 if (exists) {
                   return prev;
                 }
@@ -101,11 +119,13 @@ export function useLiveQuery<T extends { id: string } = any>(options: UseLiveQue
             }
           } else if (action === 'UPDATE' && typeof result === 'object' && result !== null) {
             const item = result as T;
-            setData((prev) => prev.map((d) => (d.id === item.id ? item : d)));
+            const itemIdStr = getIdString(item.id);
+            setData((prev) => prev.map((d) => (getIdString(d.id) === itemIdStr ? item : d)));
           } else if (action === 'DELETE' && typeof result === 'object' && result !== null) {
             const item = result as T;
-            setData((prev) => prev.filter((d) => d.id !== item.id));
-            processedIds.current.delete(item.id);
+            const itemIdStr = getIdString(item.id);
+            setData((prev) => prev.filter((d) => getIdString(d.id) !== itemIdStr));
+            processedIds.current.delete(itemIdStr);
           }
         });
 
