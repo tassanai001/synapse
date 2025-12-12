@@ -29,7 +29,7 @@ export default function ChatInput({ currentChannel, currentUser, onSendMessage, 
       // Create new message in SurrealDB
       await db.create('message', {
         content: input.trim(),
-        user: currentUser.id, // This is a record link like "user:me"
+        user: currentUser.id, // Use current user's ID
         room: `room:${currentChannel.id}`, // Record link to the room
         created_at: new Date().toISOString(),
       });

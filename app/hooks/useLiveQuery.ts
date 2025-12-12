@@ -58,7 +58,6 @@ export function useLiveQuery<T extends { id: string } = any>(options: UseLiveQue
         }
 
         const result = await db.query<[{ result: T[] }]>(query);
-
         if (isMounted && result && result[0] && result[0].result) {
           setData(result[0].result);
           // Track processed IDs for deduplication

@@ -11,9 +11,25 @@ export default function ChatLayout() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Current user - configurable via environment variables
+  // Current user - get or generate unique ID
+  // In a real app, this would come from authentication
+  const getCurrentUserId = () => {
+    // Check if we're in the browser (not SSR)
+    if (typeof window === 'undefined') {
+      // During SSR, return a default ID
+      return 'user:server';
+    }
+
+    const storedId = localStorage.getItem('currentUserId');
+    if (storedId) return storedId;
+
+    const newId = `user:${Date.now()}${Math.random().toString(36).substring(2, 9)}`;
+    localStorage.setItem('currentUserId', newId);
+    return newId;
+  };
+
   const currentUser: User = {
-    id: process.env.NEXT_PUBLIC_CURRENT_USER_ID || 'user:me',
+    id: getCurrentUserId(),
     name: process.env.NEXT_PUBLIC_CURRENT_USER_NAME || 'Alex Morgan',
     status: 'online',
   };
