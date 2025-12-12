@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { Hash, Users, Search, Bell } from 'lucide-react';
-import { getDb } from '@/lib/surreal';
+import { useLiveQuery } from '../hooks/useLiveQuery';
 import MessageBubble from './MessageBubble';
 import ChatInput from './ChatInput';
 import { Message, Channel, User } from './types';
@@ -16,7 +16,6 @@ interface ChatAreaProps {
 }
 
 export default function ChatArea({ messages, setMessages, currentChannel, currentUser, onSendMessage }: ChatAreaProps) {
-  const liveQueryRef = useRef<any>(null);
 
   // Format date helper
   const formatDate = (dateString: string) => {
@@ -34,74 +33,21 @@ export default function ChatArea({ messages, setMessages, currentChannel, curren
     }
   };
 
-  // Load initial messages and set up live query
+  // Use live query hook for real-time messages
+  const { data: liveMessages, loading, error } = useLiveQuery<Message>({
+    table: 'message',
+    filter: (msg: Message) => {
+      const messageRoomId = typeof msg.room === 'string' ? msg.room : msg.room?.id;
+      return messageRoomId === `room:${currentChannel.id}`;
+    },
+    fetchFields: 'user,room',
+    initialQuery: `SELECT * FROM message WHERE room = room:${currentChannel.id} FETCH user`
+  });
+
+  // Update messages when live data changes
   useEffect(() => {
-    let isMounted = true;
-
-    const loadMessages = async () => {
-      try {
-        const db = await getDb();
-
-        // Use query method with SurrealQL to select messages for current room
-        const query = `SELECT * FROM message WHERE room = room:${currentChannel.id} FETCH user`;
-        const result = await db.query<[{ result: Message[] }]>(query);
-
-        if (isMounted && result && result[0] && result[0].result) {
-          setMessages(result[0].result);
-        }
-
-        // Set up live query for real-time updates
-        const liveQueryUuid = await db.live('message', (...data) => {
-          const [action, result] = data as [string, unknown];
-
-          if (action === 'CREATE' && typeof result === 'object' && result !== null) {
-            const message = result as Message;
-            // Check if message is for current room
-            const messageRoomId = typeof message.room === 'string' ? message.room : message.room?.id;
-            if (messageRoomId === `room:${currentChannel.id}`) {
-              setMessages((prev) => {
-                const exists = prev.some((m) => m.id === message.id);
-                if (!exists) {
-                  return [...prev, message];
-                }
-                return prev;
-              });
-            }
-          } else if (action === 'UPDATE' && typeof result === 'object' && result !== null) {
-            const message = result as Message;
-            setMessages((prev) =>
-              prev.map((m) => (m.id === message.id ? message : m))
-            );
-          } else if (action === 'DELETE' && typeof result === 'object' && result !== null) {
-            const message = result as Message;
-            setMessages((prev) => prev.filter((m) => m.id !== message.id));
-          }
-        });
-
-        if (isMounted) {
-          liveQueryRef.current = liveQueryUuid;
-        }
-      } catch (error) {
-        console.error('❌ Failed to load messages:', error);
-      }
-    };
-
-    // Clear previous live query
-    if (liveQueryRef.current) {
-      getDb().then((db) => db.kill(liveQueryRef.current));
-      liveQueryRef.current = null;
-    }
-
-    loadMessages();
-
-    // Cleanup on unmount
-    return () => {
-      isMounted = false;
-      if (liveQueryRef.current) {
-        getDb().then((db) => db.kill(liveQueryRef.current));
-      }
-    };
-  }, [currentChannel.id, setMessages]);
+    setMessages(liveMessages);
+  }, [liveMessages, setMessages]);
 
   return (
     <div className="flex-1 flex flex-col h-full bg-white dark:bg-slate-900">

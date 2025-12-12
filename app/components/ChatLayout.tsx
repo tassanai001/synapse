@@ -12,10 +12,10 @@ export default function ChatLayout() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Hardcoded user ID for MVP - in production, this would come from authentication
+  // Current user - configurable via environment variables
   const currentUser: User = {
-    id: 'user:me',
-    name: 'Alex Morgan',
+    id: process.env.NEXT_PUBLIC_CURRENT_USER_ID || 'user:me',
+    name: process.env.NEXT_PUBLIC_CURRENT_USER_NAME || 'Alex Morgan',
     status: 'online',
   };
 

@@ -5,7 +5,7 @@
 
 ## 1\. Tech Stack (Updated)
 
-  * **Frontend Framework:** React (สร้างด้วย Vite)
+  * **Frontend Framework:** React with Next.js 16 (App Router)
   * **Language:** TypeScript
   * **Styling:** TailwindCSS (เพื่อความรวดเร็วในการจัด Layout)
   * **Database Library:** `surrealdb.js` (Official Client)
@@ -16,8 +16,54 @@
 
 ใน React เราจะไม่ใช้การจัดการ State ที่ซับซ้อนอย่าง Redux ในเวอร์ชัน MVP เราจะใช้:
 
-  * `Context API`: เพื่อส่งตัวแปร connection `db` ไปทั่วทั้งแอป
+  * `Context API`: เพื่อส่งตัวแปร connection `db` ไปทั่วทั้งแอป (originally specified)
   * `useState` + `useEffect`: สำหรับจัดการข้อมูลแชทที่วิ่งเข้ามาแบบ Real-time
+
+**Note:** The implementation actually uses a **singleton pattern** for the database connection, which is simpler and more efficient for this use case. See Section 2.1.2 for details.
+
+#### 2.1.1 Database Connection & Authentication
+
+SurrealDB 2.x requires a three-step authentication process:
+
+```typescript
+// Step 1: Connect to WebSocket endpoint
+await db.connect('ws://127.0.0.1:8000/rpc');
+
+// Step 2: Authenticate with root credentials
+await db.signin({
+  username: 'root',
+  password: 'root',
+});
+
+// Step 3: Select namespace and database
+await db.use({ namespace: 'test', database: 'test' });
+```
+
+**Note:** The authentication step is required for SurrealDB 2.x. In production, you would use proper user authentication instead of root credentials.
+
+#### 2.1.2 State Management Decision: Singleton vs Context API
+
+The PRD initially specified Context API for sharing the database connection. However, the implementation uses a **singleton pattern** instead.
+
+**Why Singleton?**
+
+1. **Simplicity:** Single import, no provider wrapper needed
+2. **Performance:** No re-renders when DB state changes (connection is stable)
+3. **No Provider Boilerplate:** Avoids wrapping entire app in Context provider
+4. **Type Safety:** Direct import provides clear dependency graph
+
+**Context API Drawbacks for DB Connection:**
+- Requires wrapping entire app in provider
+- Unnecessary re-render potential when provider value changes
+- More complex testing (need to wrap in provider)
+
+**When to Use Context Instead:**
+- Multiple DB connections
+- User authentication state
+- Theme settings
+- UI state shared across components
+
+**Verdict:** Singleton pattern is the correct choice for stable, read-only resources like database connections.
 
 ### 2.2 Real-time Messaging (The Hook)
 

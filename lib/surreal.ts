@@ -17,16 +17,21 @@ export async function getDb(): Promise<Surreal> {
   try {
     // Connect to SurrealDB
     // Using 127.0.0.1 to avoid Docker/Node localhost resolution issues
-    await dbInstance.connect('ws://127.0.0.1:8000/rpc');
+    await dbInstance.connect(
+      process.env.NEXT_PUBLIC_SURREALDB_URL || 'ws://127.0.0.1:8000/rpc'
+    );
 
     // Authenticate with root credentials (using username/password for root auth)
     await dbInstance.signin({
-      username: 'root',
-      password: 'root',
+      username: process.env.SURREALDB_USER || 'root',
+      password: process.env.SURREALDB_PASS || 'root',
     });
 
     // Select namespace and database
-    await dbInstance.use({ namespace: 'test', database: 'test' });
+    await dbInstance.use({
+      namespace: process.env.SURREALDB_NAMESPACE || 'test',
+      database: process.env.SURREALDB_DATABASE || 'test',
+    });
 
     console.log('✅ SurrealDB connected successfully');
 

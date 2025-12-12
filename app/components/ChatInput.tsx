@@ -15,6 +15,7 @@ interface ChatInputProps {
 export default function ChatInput({ currentChannel, currentUser, onSendMessage, placeholder = 'Type a message...' }: ChatInputProps) {
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,7 +38,9 @@ export default function ChatInput({ currentChannel, currentUser, onSendMessage, 
       onSendMessage(input.trim());
     } catch (error) {
       console.error('❌ Failed to send message:', error);
-      // You could add error handling UI here
+      setError('Failed to send message. Please try again.');
+      // Auto-clear error after 3 seconds
+      setTimeout(() => setError(null), 3000);
     } finally {
       setSending(false);
     }
@@ -52,6 +55,12 @@ export default function ChatInput({ currentChannel, currentUser, onSendMessage, 
 
   return (
     <form onSubmit={handleSubmit} className="border-t border-slate-200 dark:border-slate-700 p-4">
+      {/* Error Message */}
+      {error && (
+        <div className="mb-3 px-4 py-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+          <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+        </div>
+      )}
       <div className="flex items-end gap-3">
         {/* Attach Button */}
         <button

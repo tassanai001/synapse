@@ -82,6 +82,22 @@ CREATE room:general CONTENT {
   type: 'channel'
 };
 
+-- Create additional channels
+CREATE room:design CONTENT {
+  name: 'design',
+  type: 'channel'
+};
+
+CREATE room:development CONTENT {
+  name: 'development',
+  type: 'channel'
+};
+
+CREATE room:random CONTENT {
+  name: 'random',
+  type: 'channel'
+};
+
 -- Create sample messages
 CREATE message:001 CONTENT {
   content: 'Hey team! Ready for the sprint planning meeting?',
